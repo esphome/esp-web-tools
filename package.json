@@ -32,7 +32,7 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
-    "@improv-wifi/serial-sdk": "3.0.0",
+    "@improv-wifi/serial-sdk": "3.0.1",
     "@material/web": "^2.5.0",
     "esptool-js": "^0.7.0",
     "lit": "^3.2.1",
