@@ -7,7 +7,7 @@ script/download_allowed_referrers
 
 rm -rf website/dist
 mkdir -p website/dist
-cp index.html 404.html website/dist/
+cp index.html 404.html manifest.schema.json website/dist/
 cp -r static website/dist/static
 
 # The pages carry an include comment instead of the analytics snippet, so that

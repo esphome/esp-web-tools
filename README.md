@@ -76,6 +76,66 @@ The optional `serialType` field (`"cdc"` or `"uart"`) lets you ship separate fir
 }
 ```
 
+### Manifest fields
+
+Top-level fields:
+
+| Field                          | Required | Description                                                                                                                       |
+| ------------------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                         | Required | Name of the firmware. Shown in the install dialog and compared with the firmware name reported by the device (via Improv Serial). |
+| `version`                      | Required | Version of the firmware. The only version field: it applies to all builds, builds have no version of their own.                   |
+| `builds`                       | Required | List of builds, at least one. See the build fields below.                                                                         |
+| `home_assistant_domain`        | Optional | Home Assistant integration domain. If present, the user is linked to add the device to Home Assistant.                            |
+| `funding_url`                  | Optional | Link to a page explaining how users can fund development.                                                                         |
+| `new_install_prompt_erase`     | Optional | Set to true to let the user choose whether to erase all data on a new installation.                                               |
+| `new_install_improv_wait_time` | Optional | Seconds to wait for an Improv Serial response after first install. Defaults to 10, 0 disables detection.                          |
+| `summary`                      | Optional | OTA release notes for every build. Read by device firmware, ignored by ESP Web Tools.                                             |
+| `release_url`                  | Optional | OTA release page for every build. Read by device firmware, ignored by ESP Web Tools.                                              |
+| `$schema`                      | Optional | URL of the JSON Schema, for editor validation. Ignored by ESP Web Tools.                                                          |
+
+Each entry in `builds`:
+
+| Field        | Required | Description                                                                                              |
+| ------------ | -------- | -------------------------------------------------------------------------------------------------------- |
+| `chipFamily` | Required | Chip family of the build, for example ESP32-S3. Selected automatically based on the connected device.    |
+| `parts`      | Required | Files to write to the flash. See the part fields below.                                                  |
+| `serialType` | Optional | cdc (native USB) or uart (USB-to-UART bridge). Builds without it are a fallback for any connection type. |
+| `ota`        | Optional | OTA firmware for this build. Read by device firmware, ignored by ESP Web Tools.                          |
+
+Each entry in `parts`:
+
+| Field    | Required | Description                                                                      |
+| -------- | -------- | -------------------------------------------------------------------------------- |
+| `path`   | Required | Path or URL of the file, relative to the path of the manifest.                   |
+| `offset` | Required | Offset in bytes on the flash where the file is written (a non-negative integer). |
+
+The `ota` object of a build (see [OTA updates](#ota-updates)):
+
+| Field         | Required | Description                                                    |
+| ------------- | -------- | -------------------------------------------------------------- |
+| `path`        | Required | URL or path of the OTA firmware binary.                        |
+| `md5`         | Required | MD5 hex digest (32 hex characters) of the OTA firmware binary. |
+| `summary`     | Optional | Release notes. Overrides the top-level summary.                |
+| `release_url` | Optional | Link to the release page. Overrides the top-level release_url. |
+
+`version` only exists at the top level of the manifest. A build is selected by its `chipFamily` (and `serialType` if set), so a build cannot carry its own version. To offer two variants of the firmware for the same chip, for example a standard and an enhanced one, publish a separate manifest for each and give each its own install button.
+
+A JSON Schema for the manifest is published at <https://esphome.github.io/esp-web-tools/manifest.schema.json>. Reference it with a `$schema` key to get validation and autocomplete in editors that support JSON Schema:
+
+```json
+{
+  "$schema": "https://esphome.github.io/esp-web-tools/manifest.schema.json",
+  "name": "My Firmware",
+  "version": "1.0.0",
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [{ "path": "esp32.bin", "offset": 0 }]
+    }
+  ]
+}
+```
+
 ### OTA updates
 
 The manifest can also describe over-the-air (OTA) updates, so a device that is already installed can check the same manifest for a newer `version` and update itself. ESP Web Tools ignores these fields. They are for the firmware on the device, and any firmware can read them. ESPHome's [`http_request` update platform](https://esphome.io/components/update/http_request/) is one implementation.

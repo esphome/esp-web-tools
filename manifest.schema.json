@@ -1,0 +1,133 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://esphome.github.io/esp-web-tools/manifest.schema.json",
+  "title": "ESP Web Tools manifest",
+  "description": "Describes the firmware that ESP Web Tools offers to install. The build matching the connected chip (chipFamily, and serialType if set) is flashed.",
+  "type": "object",
+  "required": ["name", "version", "builds"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "URL of the JSON Schema for this manifest. Ignored by ESP Web Tools, used by editors for validation and autocomplete."
+    },
+    "name": {
+      "type": "string",
+      "description": "Name of the firmware. Shown in the install dialog. Also compared with the firmware name reported by the device (via Improv Serial) to decide whether the device already runs this firmware."
+    },
+    "version": {
+      "type": "string",
+      "description": "Version of the firmware. This is the only version field in the manifest and it applies to all builds. Builds do not have their own version."
+    },
+    "home_assistant_domain": {
+      "type": "string",
+      "description": "Home Assistant integration domain of the firmware. If present, ESP Web Tools links the user to add the device to Home Assistant."
+    },
+    "funding_url": {
+      "type": "string",
+      "description": "Link to a page explaining how users can fund development. Shown in the ESP Web Tools menu when connected to a device running this firmware (as detected via Improv)."
+    },
+    "summary": {
+      "type": "string",
+      "description": "Release notes for every build. Read by device firmware for OTA updates, ignored by ESP Web Tools. A build's ota.summary overrides it."
+    },
+    "release_url": {
+      "type": "string",
+      "description": "Link to the release page for every build. Read by device firmware for OTA updates, ignored by ESP Web Tools. A build's ota.release_url overrides it."
+    },
+    "new_install_prompt_erase": {
+      "type": "boolean",
+      "description": "Set to true to let the user choose whether to erase all data on a new installation. By default a new installation erases all data before installation."
+    },
+    "new_install_improv_wait_time": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Number of seconds to wait for an Improv Serial response after first installing, to detect that the boot has completed. Defaults to 10. Set to 0 to disable Improv Serial detection."
+    },
+    "new_install_skip_erase": {
+      "type": "boolean",
+      "deprecated": true,
+      "description": "Deprecated, use new_install_prompt_erase instead. If true, it is treated as new_install_prompt_erase being true."
+    },
+    "builds": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The builds on offer. The build matching the connected chip (chipFamily, and serialType if set) is installed. Two variants for the same chip need separate manifests.",
+      "items": { "$ref": "#/definitions/build" }
+    }
+  },
+  "definitions": {
+    "build": {
+      "type": "object",
+      "required": ["chipFamily", "parts"],
+      "properties": {
+        "chipFamily": {
+          "type": "string",
+          "enum": [
+            "ESP32",
+            "ESP32-C2",
+            "ESP32-C3",
+            "ESP32-C5",
+            "ESP32-C6",
+            "ESP32-C61",
+            "ESP32-H2",
+            "ESP32-P4",
+            "ESP32-S2",
+            "ESP32-S3",
+            "ESP8266"
+          ],
+          "description": "Chip family this build is for. The build is selected automatically based on the connected device."
+        },
+        "parts": {
+          "type": "array",
+          "description": "Files to write to the flash of the device.",
+          "items": { "$ref": "#/definitions/part" }
+        },
+        "serialType": {
+          "type": "string",
+          "enum": ["cdc", "uart"],
+          "description": "Connection type this build is for: cdc (native USB) or uart (external USB-to-UART bridge). Builds without serialType are used as a fallback for any connection type."
+        },
+        "ota": { "$ref": "#/definitions/ota" }
+      }
+    },
+    "part": {
+      "type": "object",
+      "required": ["path", "offset"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Path or URL of the file. Relative paths are resolved relative to the path of the manifest."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Offset in bytes on the flash where the file is written."
+        }
+      }
+    },
+    "ota": {
+      "type": "object",
+      "required": ["path", "md5"],
+      "description": "OTA firmware for this build. Read by device firmware that updates itself over the air, ignored by ESP Web Tools.",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "URL or path of the OTA firmware binary. A full http(s) URL is used as-is, a leading / is relative to the manifest's host, otherwise it is relative to the manifest's directory. Read by device firmware, ignored by ESP Web Tools."
+        },
+        "md5": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{32}$",
+          "description": "MD5 hex digest (32 hex characters) of the OTA firmware binary. Read by device firmware, ignored by ESP Web Tools."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Release notes. Overrides the top-level summary. Read by device firmware, ignored by ESP Web Tools."
+        },
+        "release_url": {
+          "type": "string",
+          "description": "Link to the release page. Overrides the top-level release_url. Read by device firmware, ignored by ESP Web Tools."
+        }
+      }
+    }
+  }
+}
