@@ -1285,6 +1285,8 @@ export class EwtInstallDialog extends LitElement {
       }
       div[slot="headline"] {
         padding-right: 48px;
+      }
+      ew-dialog > div[slot="headline"] {
         white-space: pre-line;
       }
       ew-icon-button[slot="headline"] {
