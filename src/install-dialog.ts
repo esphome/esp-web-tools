@@ -1183,11 +1183,15 @@ export class EwtInstallDialog extends LitElement {
     // `_syncScanning` to stop, but the provision RPC needs it stopped *now*.
     await this._stopScanning();
     try {
-      // Devices try to connect for ~30s before reporting failure. Our timeout
-      // must comfortably exceed that: it's only a safety net, and if it fires
-      // first the device's late failure packet rejects the *next* RPC we send
-      // (the resumed network scan) instead of this one.
-      await this._client!.provision(ssid, password, 45000);
+      // Devices try to connect for ~30s, or ~90s when switching networks. Our
+      // timeout must comfortably exceed that: it's only a safety net, and if it
+      // fires first the device's late failure packet rejects the *next* RPC we
+      // send (the resumed network scan) instead of this one.
+      await this._client!.provision(
+        ssid,
+        password,
+        this._wasProvisioned ? 95000 : 45000,
+      );
     } catch (err: any) {
       return;
     } finally {
