@@ -279,26 +279,34 @@ export class EwtInstallDialog extends LitElement {
                   </ew-list-item>
                 `
           }
-          <ew-list-item
-            type="button"
-            @click=${() => {
-              this._state = "PROVISION";
-              if (
-                this._client!.state === ImprovSerialCurrentState.PROVISIONED
-              ) {
-                this._provisionForce = true;
-              }
-            }}
-          >
-            ${listItemWifi}
-            <div slot="headline">
-              ${
-                this._client!.state === ImprovSerialCurrentState.PROVISIONED
-                  ? "Change Wi-Fi"
-                  : "Connect to Wi-Fi"
-              }
-            </div>
-          </ew-list-item>
+          ${
+            !this._showsWifiItem
+              ? ""
+              : html`
+                  <ew-list-item
+                    type="button"
+                    @click=${() => {
+                      this._state = "PROVISION";
+                      if (
+                        this._client!.state ===
+                        ImprovSerialCurrentState.PROVISIONED
+                      ) {
+                        this._provisionForce = true;
+                      }
+                    }}
+                  >
+                    ${listItemWifi}
+                    <div slot="headline">
+                      ${
+                        this._client!.state ===
+                        ImprovSerialCurrentState.PROVISIONED
+                          ? "Change Wi-Fi"
+                          : "Connect to Wi-Fi"
+                      }
+                    </div>
+                  </ew-list-item>
+                `
+          }
           <ew-list-item
             type="button"
             @click=${async () => {
@@ -885,6 +893,20 @@ export class EwtInstallDialog extends LitElement {
   // Devices online via another interface report their URL in the network state.
   private get _deviceUrl(): string | undefined {
     return this._client?.nextUrl ?? this._client?.networkState?.urls[0];
+  }
+
+  // Devices that don't report network state can't rule Wi-Fi out, so they keep the item.
+  private get _showsWifiItem(): boolean {
+    const networkState = this._client?.networkState;
+    if (!networkState) {
+      return true;
+    }
+    // Offline with Wi-Fi off keeps the item, as it explains how to get online.
+    return (
+      networkState.supportsWifi &&
+      (this._client!.state !== ImprovSerialCurrentState.STOPPED ||
+        !networkState.online)
+    );
   }
 
   /**
