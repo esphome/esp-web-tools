@@ -500,7 +500,7 @@ esptool --chip esp32 merge_bin \
     {
       "chipFamily": "ESP32",
       "parts": [
-        { "path": "merged-firmware.bin", "offset": 0 },
+        { "path": "merged-firmware.bin", "offset": 0 }
       ]
     },
     {
@@ -548,6 +548,151 @@ esptool --chip esp32 merge_bin \
         is visible in the ESP Web Tools menu when connected to a device running
         your firmware (as detected via Improv).
       </p>
+      <h4 id="manifest-fields">Manifest fields</h4>
+      <p>Top-level fields:</p>
+      <table>
+        <tr><th>Field</th><th>Required</th><th>Description</th></tr>
+        <tr>
+          <td><code>name</code></td>
+          <td>Required</td>
+          <td>Name of the firmware. Shown in the install dialog and compared with the firmware name reported by the device (via Improv Serial).</td>
+        </tr>
+        <tr>
+          <td><code>version</code></td>
+          <td>Required</td>
+          <td>Version of the firmware. The only version field: it applies to all builds, builds have no version of their own.</td>
+        </tr>
+        <tr>
+          <td><code>builds</code></td>
+          <td>Required</td>
+          <td>List of builds, at least one. See the build fields below.</td>
+        </tr>
+        <tr>
+          <td><code>home_assistant_domain</code></td>
+          <td>Optional</td>
+          <td>Home Assistant integration domain. If present, the user is linked to add the device to Home Assistant.</td>
+        </tr>
+        <tr>
+          <td><code>funding_url</code></td>
+          <td>Optional</td>
+          <td>Link to a page explaining how users can fund development.</td>
+        </tr>
+        <tr>
+          <td><code>new_install_prompt_erase</code></td>
+          <td>Optional</td>
+          <td>Set to true to let the user choose whether to erase all data on a new installation.</td>
+        </tr>
+        <tr>
+          <td><code>new_install_improv_wait_time</code></td>
+          <td>Optional</td>
+          <td>Seconds to wait for an Improv Serial response after first install. Defaults to 10, 0 disables detection.</td>
+        </tr>
+        <tr>
+          <td><code>summary</code></td>
+          <td>Optional</td>
+          <td>OTA release notes for every build. Read by device firmware, ignored by ESP Web Tools.</td>
+        </tr>
+        <tr>
+          <td><code>release_url</code></td>
+          <td>Optional</td>
+          <td>OTA release page for every build. Read by device firmware, ignored by ESP Web Tools.</td>
+        </tr>
+        <tr>
+          <td><code>$schema</code></td>
+          <td>Optional</td>
+          <td>URL of the JSON Schema, for editor validation. Ignored by ESP Web Tools.</td>
+        </tr>
+      </table>
+      <p>Each entry in <code>builds</code>:</p>
+      <table>
+        <tr><th>Field</th><th>Required</th><th>Description</th></tr>
+        <tr>
+          <td><code>chipFamily</code></td>
+          <td>Required</td>
+          <td>Chip family of the build, for example ESP32-S3. Selected automatically based on the connected device.</td>
+        </tr>
+        <tr>
+          <td><code>parts</code></td>
+          <td>Required</td>
+          <td>Files to write to the flash. See the part fields below.</td>
+        </tr>
+        <tr>
+          <td><code>serialType</code></td>
+          <td>Optional</td>
+          <td>cdc (native USB) or uart (USB-to-UART bridge). Builds without it are a fallback for any connection type.</td>
+        </tr>
+        <tr>
+          <td><code>ota</code></td>
+          <td>Optional</td>
+          <td>OTA firmware for this build. Read by device firmware, ignored by ESP Web Tools.</td>
+        </tr>
+      </table>
+      <p>Each entry in <code>parts</code>:</p>
+      <table>
+        <tr><th>Field</th><th>Required</th><th>Description</th></tr>
+        <tr>
+          <td><code>path</code></td>
+          <td>Required</td>
+          <td>Path or URL of the file, relative to the path of the manifest.</td>
+        </tr>
+        <tr>
+          <td><code>offset</code></td>
+          <td>Required</td>
+          <td>Offset in bytes on the flash where the file is written (a non-negative integer).</td>
+        </tr>
+      </table>
+      <p>The <code>ota</code> object of a build (see <a href="#ota">OTA updates</a>):</p>
+      <table>
+        <tr><th>Field</th><th>Required</th><th>Description</th></tr>
+        <tr>
+          <td><code>path</code></td>
+          <td>Required</td>
+          <td>URL or path of the OTA firmware binary.</td>
+        </tr>
+        <tr>
+          <td><code>md5</code></td>
+          <td>Required</td>
+          <td>MD5 hex digest (32 hex characters) of the OTA firmware binary.</td>
+        </tr>
+        <tr>
+          <td><code>summary</code></td>
+          <td>Optional</td>
+          <td>Release notes. Overrides the top-level summary.</td>
+        </tr>
+        <tr>
+          <td><code>release_url</code></td>
+          <td>Optional</td>
+          <td>Link to the release page. Overrides the top-level release_url.</td>
+        </tr>
+      </table>
+      <p>
+        <code>version</code> only exists at the top level of the manifest. A
+        build is selected by its <code>chipFamily</code> (and
+        <code>serialType</code> if set), so a build cannot carry its own
+        version. To offer two variants of the firmware for the same chip, for
+        example a standard and an enhanced one, publish a separate manifest for
+        each and give each its own install button.
+      </p>
+      <p>
+        A JSON Schema for the manifest is published at
+        <a href="https://esphome.github.io/esp-web-tools/manifest.schema.json"
+          >https://esphome.github.io/esp-web-tools/manifest.schema.json</a
+        >. Reference it with a <code>$schema</code> key to get validation and
+        autocomplete in editors that support JSON Schema:
+      </p>
+      <pre>
+{
+  "$schema": "https://esphome.github.io/esp-web-tools/manifest.schema.json",
+  "name": "My Firmware",
+  "version": "1.0.0",
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [{ "path": "esp32.bin", "offset": 0 }]
+    }
+  ]
+}</pre
+      >
       <h4 id="ota">OTA updates</h4>
       <p>
         The manifest can also describe over-the-air (OTA) updates, so a device

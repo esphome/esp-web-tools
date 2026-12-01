@@ -24,6 +24,7 @@
     "@types/w3c-web-serial": "^1.0.7",
     "@types/w3c-web-usb": "^1.0.14",
     "@vitest/coverage-v8": "^5.1.0",
+    "ajv": "^8.20.0",
     "happy-dom": "^21.0.4",
     "prettier": "^3.4.2",
     "rollup": "^4.29.1",
