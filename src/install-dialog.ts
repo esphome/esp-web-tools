@@ -854,6 +854,10 @@ export class EwtInstallDialog extends LitElement {
   }
 
   public override willUpdate(changedProps: PropertyValues) {
+    // The Wi-Fi page is only for devices that are offered the Wi-Fi item.
+    if (this._state === "PROVISION" && !this._showsWifiItem) {
+      this._state = "DASHBOARD";
+    }
     if (!changedProps.has("_state")) {
       return;
     }
@@ -1016,8 +1020,8 @@ export class EwtInstallDialog extends LitElement {
 
     this._syncScanning();
 
-    // Poll network state only while the dashboard is shown, so its menu converges.
-    if (this._state === "DASHBOARD") {
+    // The dashboard menu and the Wi-Fi page both follow the device's network state.
+    if (this._state === "DASHBOARD" || this._state === "PROVISION") {
       this._client?.startNetworkStatePolling();
     } else {
       this._client?.stopNetworkStatePolling();
