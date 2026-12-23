@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: 22
       - run: script/build_website
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: website/dist
       - id: deployment
