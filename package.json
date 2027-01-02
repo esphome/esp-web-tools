@@ -27,7 +27,7 @@
     "ajv": "^8.20.0",
     "happy-dom": "^21.0.4",
     "prettier": "^3.4.2",
-    "rollup": "^4.29.1",
+    "rollup": "^5.2.1",
     "serve": "^14.2.4",
     "typescript": "^7.0.2",
     "vitest": "^5.1.0"
